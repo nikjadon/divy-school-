@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Superstar Quiz | Divy Power</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #f1c40f; /* Solar Yellow */
+            --secondary: #e67e22;
+            --green: #2ecc71;
+            --dark: #2c3e50;
+            --light: #f9f9f9;
+            --wrong: #e74c3c;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            display: flex; 
+            justify-content: center; 
+            align-items: center;
+            min-height: 100vh; 
+            margin: 0; 
+            color: #333;
+        }
+
+        .game-container { 
+            width: 95%; 
+            max-width: 450px; 
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .brand-tag {
+            background: var(--primary);
+            color: var(--dark);
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 12px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .brand-mini {
+            font-weight: bold;
+            color: var(--secondary);
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .hidden { display: none; }
+
+        h1 { color: var(--dark); margin: 10px 0; font-size: 24px; }
+
+        input {
+            width: 100%; 
+            padding: 12px; 
+            margin: 10px 0;
+            border: 2px solid #eee; 
+            border-radius: 10px; 
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        .btn {
+            background: var(--green);
+            color: white; 
+            border: none; 
+            padding: 15px;
+            border-radius: 10px; 
+            font-size: 18px; 
+            font-weight: bold;
+            cursor: pointer; 
+            width: 100%; 
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4); 
+        }
+
+        .option-btn {
+            display: block; 
+            width: 100%; 
+            padding: 15px; 
+            margin: 10px 0;
+            background: var(--light); 
+            border: 2px solid #eee;
+            border-radius: 12px; 
+            cursor: pointer; 
+            text-align: left;
+            transition: 0.2s; 
+            font-size: 15px;
+        }
+
+        .correct { 
+            background: #d4edda !important; 
+            border-color: #2ecc71 !important; 
+            color: #155724; 
+            font-weight: bold; 
+        }
+        
+        .wrong { 
+            background: #f8d7da !important; 
+            border-color: #e74c3c !important; 
+            color: #721c24; 
+        }
+
+        .progress-bar {
+            width: 100%; 
+            height: 8px; 
+            background: #eee;
+            border-radius: 10px; 
+            margin: 15px 0; 
+            overflow: hidden;
+        }
+
+        #progress { 
+            height: 100%; 
+            background: var(--primary); 
+            width: 0%; 
+            transition: 0.4s; 
+        }
+
+        .score-circle {
+            font-size: 50px; 
+            font-weight: 800; 
+            color: var(--secondary); 
+            margin: 15px 0;
+        }
+
+        .prize-box {
+            background: #fff9e6; 
+            padding: 20px; 
+            border-radius: 15px;
+            border: 2px dashed var(--primary); 
+            margin: 20px 0;
+        }
+
+        .prize-link { 
+            color: #d35400; 
+            font-weight: bold; 
+            text-decoration: none; 
+            word-break: break-all;
+        }
+        
+        .prize-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div id="registration-page" class="card">
+        <div class="brand-tag">Presented by Divy Power</div>
+        <h1>🌟 Solar Superstar Quiz</h1>
+        <p>Apni knowledge test karein aur banein 'Solar Genius'!</p>
+        <form id="regForm">
+            <input type="text" id="userName" placeholder="Student Name" required>
+            <input type="tel" id="mobile" placeholder="Guardian's Mobile Number" required>
+            <input type="email" id="email" placeholder="Email Address" required>
+            <button type="submit" class="btn">Start Quiz 🚀</button>
+        </form>
+    </div>
+
+    <div id="quiz-page" class="card hidden">
+        <div class="quiz-header">
+            <div class="brand-mini">Divy Power Quiz</div>
+            <span id="question-number">Question 1/10</span>
+            <div class="progress-bar"><div id="progress"></div></div>
+        </div>
+        <h2 id="question-text"></h2>
+        <div id="options-container"></div>
+        <button id="next-btn" class="btn hidden">Next Question ➡️</button>
+    </div>
+
+    <div id="result-page" class="card hidden">
+        <div class="brand-tag">Divy Power Special</div>
+        <h1>🎉 Congratulations!</h1>
+        <p id="user-display-name"></p>
+        <div class="score-circle">
+            <span id="final-score">0</span>/10
+        </div>
+        <p id="result-message"></p>
+        
+        <div class="prize-box">
+            <h3>🎁 Rewards Waiting For You!</h3>
+            <p>Visit Divy Power portal to claim your 'Solar Superstar' prizes:</p>
+            <a href="https://Customer.divypower.in/login" target="_blank" class="prize-link">Customer.divypower.in/login</a>
+        </div>
+        <button onclick="location.reload()" class="btn">Take Quiz Again 🔄</button>
+    </div>
+</div>
+
+<script>
+    // --- UPDATED SCRIPT URL ---
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwUE0MHrju5PNAAgRl0PL7CzWQo8VLsTeVMCH7tZuT8JLwdgokpn1Ju4e33wrnUytw/exec";
+
+    const questions = [
+        { q: "Suraj ki roshni se bijli banane wali technology ko kya kehte hain?", a: ["Wind Turbines", "Solar Photovoltaics (PV)", "Hydroelectric Dams"], correct: 1 },
+        { q: "Solar Panel ka main kaam kya hai?", a: ["Raat ke liye bijli store karna", "Photons ko Electricity mein badalna", "Sirf garmi paida karna"], correct: 1 },
+        { q: "Solar Energy ko 'Renewable' kyun kaha jata hai?", a: ["Kyunki ye sasti hai", "Kyunki Suraj ki shakti kabhi khatam nahi hogi", "Kyunki panels ko aaina bana sakte hain"], correct: 1 },
+        { q: "Ek bada ped din mein lagbhag kitne logon ko Oxygen deta hai?", a: ["1 person", "2–4 people", "10 people"], correct: 1 },
+        { q: "Global Warming ka sabse bada kaaran kya hai?", a: ["Kudrati thandak", "Insani gatividhiyan (Pollution)", "Chand ki roshni"], correct: 1 },
+        { q: "Plastic recycle karna kyun zaroori hai?", a: ["Isse plastic chamakdar banta hai", "Ye samudra aur mitti ko ganda hone se bachata hai", "Isse plastic mazboot hota hai"], correct: 1 },
+        { q: "LED bulbs normal bulbs se behtar kyun hain?", a: ["Kyunki wo bade hote hain", "Kyunki wo bijli ki khapat kam karte hain", "Wo sirf chamak dete hain"], correct: 1 },
+        { q: "Baadal wale mausam mein Solar Panels ka kya hota hai?", a: ["Wo kaam band kar dete hain", "Wo behtar kaam karte hain", "Wo thoda kam efficiency par kaam karte hain"], correct: 2 },
+        { q: "Agar 100 log bike ki jagah cycle chalayein toh kya hoga?", a: ["Pradushan (Pollution) kam hoga", "Shor badhega", "Traffic fast hoga"], correct: 0 },
+        { q: "Solar Panel lagane ka sabse turant fayda kya hai?", a: ["Chatt mazboot hoti hai", "Bijli ka bill bahut kam ho jata hai", "Baarish zyada hoti hai"], correct: 1 }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let userData = {}; 
+
+    const regForm = document.getElementById('regForm');
+    const nextBtn = document.getElementById('next-btn');
+    const optionsContainer = document.getElementById('options-container');
+
+    regForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        // Capture data
+        userData = {
+            userName: document.getElementById('userName').value,
+            mobile: document.getElementById('mobile').value,
+            email: document.getElementById('email').value
+        };
+        
+        document.getElementById('registration-page').classList.add('hidden');
+        document.getElementById('quiz-page').classList.remove('hidden');
+        showQuestion();
+    });
+
+    function showQuestion() {
+        const qData = questions[currentQuestion];
+        document.getElementById('question-text').innerText = qData.q;
+        document.getElementById('question-number').innerText = `Sawal ${currentQuestion + 1}/${questions.length}`;
+        document.getElementById('progress').style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+        
+        optionsContainer.innerHTML = '';
+        qData.a.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.classList.add('option-btn');
+            btn.onclick = () => checkAnswer(index, btn);
+            optionsContainer.appendChild(btn);
+        });
+        nextBtn.classList.add('hidden');
+    }
+
+    function checkAnswer(index, btn) {
+        const correctIdx = questions[currentQuestion].correct;
+        const allButtons = optionsContainer.querySelectorAll('.option-btn');
+        allButtons.forEach(b => b.style.pointerEvents = 'none');
+
+        if (index === correctIdx) {
+            btn.classList.add('correct');
+            score++;
+        } else {
+            btn.classList.add('wrong');
+            allButtons[correctIdx].classList.add('correct');
+        }
+        nextBtn.classList.remove('hidden');
+    }
+
+    nextBtn.onclick = () => {
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    };
+
+    function showResult() {
+        document.getElementById('quiz-page').classList.add('hidden');
+        document.getElementById('result-page').classList.remove('hidden');
+        document.getElementById('user-display-name').innerText = `Shabash, ${userData.userName}!`;
+        document.getElementById('final-score').innerText = score;
+        
+        let msg = score > 7 ? "Aap ek asli 'Solar Superstar' hain! 🌞" : "Acha prayas! Green energy ke baare mein aur seekhein. 🌱";
+        document.getElementById('result-message').innerText = msg;
+
+        confetti({
+            particleCount: 150,
+            spread: 70,
+            origin: { y: 0.6 }
+        });
+
+        // --- SILENT SYNC TO GOOGLE SHEETS ---
+        const finalData = {
+            ...userData,
+            score: score
+        };
+
+        // POST request without alert
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors', 
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(finalData)
+        }).then(() => {
+            console.log("Sync complete");
+        }).catch(err => {
+            console.error("Sync error", err);
+        });
+    }
+</script>
+
+</body>
+</html>
